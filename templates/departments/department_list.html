@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Departments - Student Voice{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Academic & Administrative Departments</h1>
+        <p class="text-muted">Browse university departments and their categories.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card glass-card p-4">
+            <h4 class="fw-bold mb-3">Departments Catalog</h4>
+            <p class="text-muted">A comprehensive listing of registered campus departments will be shown here.</p>
+            
+            <div class="table-responsive mt-3">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Department Name</th>
+                            <th>Building</th>
+                            <th>Categories Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="3" class="text-center py-4 text-muted">
+                                No departments registered in the system yet.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

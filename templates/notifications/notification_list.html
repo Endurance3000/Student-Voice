@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - Student Voice{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Your Notifications</h1>
+        <p class="text-muted">Updates about your filed complaints and reveal logs.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card glass-card p-4">
+            <h4 class="fw-bold mb-3">Notification History</h4>
+            <div class="list-group list-group-flush">
+                {% for notification in notifications %}
+                    <a class="list-group-item list-group-item-action py-3"
+                       href="{% url 'complaint_detail' notification.complaint.tracking_id %}">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div>{{ notification.message }}</div>
+                                <small class="text-muted">
+                                    {{ notification.complaint.title }} · {{ notification.created_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </div>
+                            {% if not notification.is_read %}
+                                <span class="badge bg-primary">New</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="list-group-item py-4 text-center text-muted border-0">
+                        You have no notifications at this time.
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

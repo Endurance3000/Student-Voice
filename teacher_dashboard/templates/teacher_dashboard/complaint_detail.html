@@ -1,0 +1,167 @@
+{% extends "teacher_dashboard/base.html" %}
+
+{% block title %}{{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+
+  <a href="{% url 'teacher_dashboard:dashboard' %}" class="btn btn-link ps-0 text-decoration-none mb-2">
+    <i class="bi bi-arrow-left me-1"></i>Back to dashboard
+  </a>
+
+  <!-- ================= Header ================= -->
+  <div class="sv-detail-header mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <div class="sv-complaint-id mb-1">{{ complaint.complaint_id }}</div>
+        <h2>{{ complaint.title }}</h2>
+        <span class="badge {{ complaint.status_badge_class }}">{{ complaint.get_status_display }}</span>
+      </div>
+      <div class="sv-anon-badge">
+        <i class="bi bi-incognito"></i> Submitted By: Anonymous Student
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- ================= Left column: details, remarks, actions ================= -->
+    <div class="col-lg-7">
+
+      <!-- Section 2: Complaint Detail -->
+      <div class="sv-card mb-4">
+        <div class="sv-card-header"><i class="bi bi-file-earmark-text me-2"></i>Complaint Details</div>
+        <div class="sv-card-body">
+          <div class="row">
+            <div class="col-sm-6 sv-meta-item">
+              <div class="sv-meta-label">Category</div>
+              <div class="sv-meta-value">{{ complaint.category.name }}</div>
+            </div>
+            <div class="col-sm-6 sv-meta-item">
+              <div class="sv-meta-label">Assigned Department</div>
+              <div class="sv-meta-value">{{ complaint.department.name }}</div>
+            </div>
+            <div class="col-sm-6 sv-meta-item">
+              <div class="sv-meta-label">Location / Building</div>
+              <div class="sv-meta-value">{{ complaint.location }}</div>
+            </div>
+            <div class="col-sm-6 sv-meta-item">
+              <div class="sv-meta-label">Submitted Date</div>
+              <div class="sv-meta-value">{{ complaint.created_at|date:"d M Y, h:i A" }}</div>
+            </div>
+          </div>
+
+          <div class="sv-meta-item">
+            <div class="sv-meta-label">Description</div>
+            <p class="sv-meta-value mb-0 mt-1">{{ complaint.description|linebreaks }}</p>
+          </div>
+
+          {% if complaint.image or complaint.images.all %}
+          <div class="sv-meta-item">
+            <div class="sv-meta-label mb-2">Attached Image{{ complaint.images.count|default:0|pluralize }}</div>
+            <div class="d-flex flex-wrap gap-2">
+              {% if complaint.image %}
+                <img src="{{ complaint.image.url }}" alt="Attached complaint image" class="sv-complaint-thumb img-fluid rounded-3 border" style="max-height:120px; cursor:pointer;" data-src="{{ complaint.image.url }}" data-bs-toggle="modal" data-bs-target="#svImageModal">
+              {% endif %}
+              {% for img in complaint.images.all %}
+                <img src="{{ img.image.url }}" alt="Attached complaint image" class="sv-complaint-thumb img-fluid rounded-3 border" style="max-height:120px; cursor:pointer;" data-src="{{ img.image.url }}" data-bs-toggle="modal" data-bs-target="#svImageModal">
+              {% endfor %}
+            </div>
+            <div class="form-text"><i class="bi bi-zoom-in me-1"></i>Click to enlarge</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Section 4: Add Remarks -->
+      <div class="sv-card mb-4">
+        <div class="sv-card-header"><i class="bi bi-chat-left-text me-2"></i>Remarks</div>
+        <div class="sv-card-body">
+
+          <form method="post" action="{% url 'teacher_dashboard:add_remark' complaint.complaint_id %}" class="mb-4">
+            {% csrf_token %}
+            {{ remark_form.remark_text }}
+            <div class="d-flex justify-content-end mt-2">
+              <button type="submit" class="btn btn-sv-primary">
+                <i class="bi bi-save me-1"></i>Save Remarks
+              </button>
+            </div>
+          </form>
+
+          {% if remarks %}
+            <ul class="list-unstyled mb-0">
+              {% for remark in remarks %}
+                <li class="sv-meta-item">
+                  <div class="sv-meta-value">{{ remark.remark_text }}</div>
+                  <div class="sv-meta-label mt-1">{{ remark.created_at|date:"d M Y, h:i A" }}</div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="text-muted mb-0 small">No remarks yet. Notes you add here stay visible whenever this complaint is reopened.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= Right column: status, forward, timeline ================= -->
+    <div class="col-lg-5">
+
+      <!-- Section 3: Update Status -->
+      <div class="sv-card mb-4">
+        <div class="sv-card-header"><i class="bi bi-arrow-repeat me-2"></i>Update Status</div>
+        <div class="sv-card-body">
+          <form method="post" action="{% url 'teacher_dashboard:update_status' complaint.complaint_id %}">
+            {% csrf_token %}
+            {{ status_form.status }}
+            <button type="submit" class="btn btn-sv-primary w-100 mt-3">
+              <i class="bi bi-check2 me-1"></i>Update Status
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Section 5: Forward Complaint -->
+      <div class="sv-card mb-4">
+        <div class="sv-card-header"><i class="bi bi-send me-2"></i>Forward Complaint</div>
+        <div class="sv-card-body">
+          <form method="post" action="{% url 'teacher_dashboard:forward_complaint' complaint.complaint_id %}" id="sv-forward-form">
+            {% csrf_token %}
+            {{ forward_form.department }}
+            <button type="submit" class="btn btn-outline-sv w-100 mt-3">
+              <i class="bi bi-send me-1"></i>Forward Complaint
+            </button>
+            <p class="form-text mb-0 mt-2">
+              <i class="bi bi-info-circle me-1"></i>Forwarding moves this complaint out of your dashboard.
+            </p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Section 6: Complaint Timeline -->
+      <div class="sv-card">
+        <div class="sv-card-header"><i class="bi bi-clock-history me-2"></i>Complaint Timeline</div>
+        <div class="sv-card-body">
+          {% include "teacher_dashboard/partials/_timeline.html" %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Image lightbox modal -->
+  {% if complaint.image or complaint.images.all %}
+  <div class="modal fade" id="svImageModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h6 class="modal-title">{{ complaint.title }}</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="sv-image-modal-img" src="" class="img-fluid rounded-3" alt="Attached complaint image, enlarged">
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+{% endblock %}

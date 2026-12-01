@@ -1,0 +1,27 @@
+{% comment %}
+Renders the vertical activity timeline for a complaint, newest first.
+Expects `timeline` in context: a queryset of ComplaintActivityLog, already
+ordered newest-first by the model's Meta.ordering.
+{% endcomment %}
+
+{% if timeline %}
+<ul class="sv-timeline">
+  {% for entry in timeline %}
+    <li class="sv-timeline-item">
+      <span class="sv-timeline-dot">
+        {% if entry.action == "SUBMITTED" %}<i class="bi bi-send-plus"></i>
+        {% elif entry.action == "ASSIGNED" %}<i class="bi bi-diagram-3"></i>
+        {% elif entry.action == "STATUS_CHANGED" %}<i class="bi bi-arrow-repeat"></i>
+        {% elif entry.action == "REMARK_ADDED" %}<i class="bi bi-chat-left-text"></i>
+        {% elif entry.action == "FORWARDED" %}<i class="bi bi-send"></i>
+        {% else %}<i class="bi bi-dot"></i>
+        {% endif %}
+      </span>
+      <div class="sv-timeline-title">{{ entry.description }}</div>
+      <div class="sv-timeline-meta">{{ entry.created_at|date:"d M Y, h:i A" }}</div>
+    </li>
+  {% endfor %}
+</ul>
+{% else %}
+  <p class="text-muted mb-0 small">No activity recorded yet.</p>
+{% endif %}

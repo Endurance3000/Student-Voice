@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Student Voice{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center min-vh-75">
+    <div class="col-lg-8 text-center my-5 py-5">
+        <h1 class="display-4 fw-extrabold mb-4" style="background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+            Your Voice, Your Campus
+        </h1>
+        <p class="lead text-muted mb-5">
+            A secure and anonymous platform for college students to report grievances, request assistance, and suggest improvements. Connect directly with university departments.
+        </p>
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'submit_complaint' %}" class="btn btn-primary-custom btn-lg shadow-sm">File a Complaint</a>
+            <a href="{% url 'complaint_list' %}" class="btn btn-outline-primary btn-lg shadow-sm rounded-3">View Complaints</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

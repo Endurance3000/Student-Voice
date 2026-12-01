@@ -1,0 +1,67 @@
+{% extends 'adminpanel/base.html' %}
+{% block content %}
+<h1 class="page-title">User Management</h1>
+<p class="subtitle">Create and review student, teacher, and principal accounts.</p>
+
+<div class="card" style="margin-bottom:24px;">
+    <h3 style="margin-top:0;">Create New Account</h3>
+    <form method="post" style="display:grid; gap:14px; max-width:720px;">
+        {% csrf_token %}
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Role</label>
+            {{ form.role }}
+            {{ form.role.errors }}
+        </div>
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Full name</label>
+            {{ form.full_name }}
+            {{ form.full_name.errors }}
+        </div>
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Email</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Department</label>
+            {{ form.department }}
+            {{ form.department.errors }}
+        </div>
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Password</label>
+            {{ form.password1 }}
+            {{ form.password1.errors }}
+        </div>
+        <div>
+            <label class="info-label" style="display:block; margin-bottom:6px;">Confirm Password</label>
+            {{ form.password2 }}
+            {{ form.password2.errors }}
+        </div>
+        {% if form.non_field_errors %}
+            <div style="color:#c0392b; font-size:14px;">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <div>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </div>
+    </form>
+</div>
+
+<div class="card">
+    <table class="data-table">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+        </tr>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.role }}</td>
+            <td><span class="badge {{ u.status|lower }}">{{ u.status }}</span></td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

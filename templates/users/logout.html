@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}Logged Out - Student Voice{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5 text-center my-5 py-5">
+        <div class="card glass-card p-5">
+            <div class="mb-4">
+                <span class="fs-1 text-success">&check;</span>
+            </div>
+            <h2 class="h3 mb-3 fw-bold">Successfully Logged Out</h2>
+            <p class="text-muted mb-4">You have been securely logged out. Thank you for using the Student Voice portal.</p>
+            <a href="{% url 'login' %}" class="btn btn-primary-custom px-4 py-2">Log Back In</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

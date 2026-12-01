@@ -1,0 +1,105 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Department Dashboard{% endblock %} · Student's Voice</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<!-- Typography: Poppins for headings, Inter for body -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="{% static 'teacher_dashboard/css/teacher_dashboard.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sv-navbar sticky-top">
+  <div class="container-fluid px-3 px-lg-4">
+      <a class="navbar-brand sv-brand" href="{% url 'teacher_dashboard:dashboard' %}">
+      <i class="bi bi-shield-check"></i>
+      <span>Student's Voice</span>
+      <small class="sv-brand-sub">Staff Portal</small>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#svNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="svNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
+        <li class="nav-item">
+          <a class="nav-link {% block nav_dashboard_active %}{% endblock %}" href="{% url 'teacher_dashboard:dashboard' %}">
+            <i class="bi bi-grid-1x2 me-1"></i>Dashboard
+          </a>
+        </li>
+        {% if request.user.is_authenticated %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle position-relative sv-notification-toggle" href="#" id="svNotificationToggle" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-sv-notification-feed-url="{% url 'teacher_dashboard:notification_feed' %}">
+            <i class="bi bi-bell"></i>
+            <span id="svNotificationBadge" class="badge rounded-pill bg-danger sv-notification-badge {% if not notification_unread_count %}d-none{% endif %}">{{ notification_unread_count|default:0 }}</span>
+          </a>
+          <div class="dropdown-menu dropdown-menu-end shadow sv-notification-menu" aria-labelledby="svNotificationToggle">
+            <div class="dropdown-header d-flex align-items-center justify-content-between gap-3">
+              <span>Notifications</span>
+              <small class="text-muted" id="svNotificationCountLabel">{{ notification_unread_count|default:0 }} unread</small>
+            </div>
+            <div id="svNotificationList" class="sv-notification-list">
+              {% include "teacher_dashboard/partials/_notifications.html" %}
+            </div>
+          </div>
+        </li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+            <span class="sv-avatar">{{ request.user.get_username|first|upper }}</span>
+            <span>{{ request.user.get_username }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><span class="dropdown-item-text text-muted small">
+              {% if request.user.staff %}{{ request.user.staff.department.name }}{% endif %}
+            </span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <form method="post" action="{% url 'staff_logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="dropdown-item">
+                  <i class="bi bi-box-arrow-right me-2"></i>Log out
+                </button>
+              </form>
+            </li>
+          </ul>
+        </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="sv-main">
+  <div class="container-fluid px-3 px-lg-4 py-4">
+
+    {% if messages %}
+      <div class="sv-messages mb-3">
+        {% for message in messages %}
+          <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags|default:'success' }}{% endif %} alert-dismissible fade show d-flex align-items-center" role="alert">
+            <i class="bi {% if message.tags == 'error' %}bi-exclamation-triangle{% else %}bi-check-circle{% endif %} me-2"></i>
+            <div>{{ message }}</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'teacher_dashboard/js/teacher_dashboard.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

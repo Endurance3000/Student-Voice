@@ -1,0 +1,249 @@
+{% extends 'complaints/base.html' %}
+
+{% block title %}Tracking {{ complaint.complaint_id }} - Student's Voice{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Custom vertical timeline styling */
+    .timeline {
+        position: relative;
+        padding-left: 3rem;
+        margin-top: 1.5rem;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 17px;
+        top: 8px;
+        bottom: 8px;
+        width: 2px;
+        background-color: #cbd5e1;
+        z-index: 1;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 2.5rem;
+    }
+
+    .timeline-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .timeline-icon {
+        position: absolute;
+        left: -3rem;
+        top: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2;
+        box-shadow: 0 0 0 5px #ffffff;
+        font-size: 1.1rem;
+        border: 2px solid #cbd5e1;
+        background-color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    /* Active step styles */
+    .timeline-item.active .timeline-icon {
+        border-color: transparent;
+    }
+
+    .timeline-item.active.step-pending .timeline-icon {
+        background-color: #f59e0b;
+        color: #ffffff;
+        box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px rgba(245, 158, 11, 0.2);
+    }
+
+    .timeline-item.active.step-progress .timeline-icon {
+        background-color: #3b82f6;
+        color: #ffffff;
+        box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px rgba(59, 130, 246, 0.2);
+    }
+
+    .timeline-item.active.step-resolved .timeline-icon {
+        background-color: #10b981;
+        color: #ffffff;
+        box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px rgba(16, 185, 129, 0.2);
+    }
+
+    .timeline-item.active.step-rejected .timeline-icon {
+        background-color: #ef4444;
+        color: #ffffff;
+        box-shadow: 0 0 0 5px #ffffff, 0 0 0 8px rgba(239, 68, 68, 0.2);
+    }
+
+    .timeline-content {
+        padding-left: 0.5rem;
+    }
+
+    .timeline-title {
+        font-weight: 600;
+        color: #1e293b;
+        margin-bottom: 0.25rem;
+    }
+
+    .timeline-desc {
+        font-size: 0.85rem;
+        color: #64748b;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Back Navigation -->
+    <div class="mb-3">
+        <a href="{% url 'dashboard' %}" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Main Detail Grid -->
+    <div class="row g-4">
+        <!-- Left Side: Details -->
+        <div class="col-lg-8">
+            <div class="card card-custom border-0 shadow-sm p-4 mb-4">
+
+                <!-- Complaint Title & Status -->
+                <div
+                    class="d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3 border-bottom pb-3 mb-4">
+                    <div>
+                        <div class="text-sm text-muted mb-2">
+                            <span class="fw-semibold text-slate-800">Category:</span> {{ complaint.category.name }} |
+                            <span class="fw-semibold text-slate-800">Building:</span> {{ complaint.location }} 
+                            <span class="text-primary fst-italic">(Routed to: {{ complaint.department.name }})</span>
+                        </div>
+                        <h2 class="h4 font-bold text-dark mb-1">{{ complaint.title }}</h2>
+                        <span class="text-xs text-muted">Submitted on {{ complaint.submitted_at|date:"d F Y \a\t h:i A"
+                            }}</span>
+                    </div>
+
+                    <div>
+                        {% if complaint.status|lower == 'pending' %}
+                        <span class="badge badge-status badge-pending fs-6"><i class="bi bi-hourglass-split me-1"></i> Pending</span>
+                        {% elif complaint.status|lower == 'in_progress' %}
+                        <span class="badge badge-status badge-progress fs-6"><i class="bi bi-gear-wide-connected me-1"></i> In Progress</span>
+                        {% elif complaint.status|lower == 'resolved' %}
+                        <span class="badge badge-status badge-resolved fs-6"><i class="bi bi-check-circle me-1"></i> Resolved</span>
+                        {% elif complaint.status|lower == 'rejected' %}
+                        <span class="badge badge-status badge-rejected fs-6"><i class="bi bi-x-circle me-1"></i> Rejected</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h5 class="font-semibold text-dark mb-2">Description</h5>
+                    <p class="text-slate-700 text-sm whitespace-pre-line" style="line-height: 1.6;">
+                        {{ complaint.description }}
+                    </p>
+                </div>
+
+                <!-- Image Attachment -->
+                <div>
+                    <h5 class="font-semibold text-dark mb-3">Attachment</h5>
+                    {% if complaint.image %}
+                    <div class="bg-light p-2 rounded-3 border text-center" style="max-width: 500px;">
+                        <img src="{{ complaint.image.url }}" alt="Complaint Attachment"
+                            class="img-fluid rounded-2 shadow-sm" style="max-height: 350px; object-fit: contain;">
+                    </div>
+                    {% else %}
+                    <div class="border border-dashed rounded-3 p-3 text-center text-muted bg-light">
+                        <i class="bi bi-image fs-3 mb-1 d-block text-slate-400"></i>
+                        <span class="text-xs">No image attachment provided.</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Remarks from Teacher/HOD -->
+            <div class="card card-custom border-0 shadow-sm p-4">
+                <h5 class="font-semibold text-dark mb-3 d-flex align-items-center gap-2">
+                    <i class="bi bi-chat-right-text text-primary"></i>
+                    <span>Faculty / Admin Remarks</span>
+                </h5>
+                {% if complaint.remarks %}
+                <div class="bg-light border-start border-primary border-3 p-3 rounded-2">
+                    <p class="text-slate-800 text-sm mb-1 fw-medium">{{ complaint.remarks }}</p>
+                    <span class="text-xs text-muted">Updated on {{ complaint.updated_at|date:"d M Y, h:i A" }}</span>
+                </div>
+                {% else %}
+                <div class="border border-dashed rounded-3 p-3 text-center text-muted bg-light">
+                    <i class="bi bi-chat-left-dots fs-3 mb-1 d-block text-slate-400"></i>
+                    <span class="text-xs">No remarks added yet.</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Right Side: Real-Time Tracking Timeline -->
+        <div class="col-lg-4">
+            <div class="card card-custom border-0 shadow-sm p-4 h-100">
+                <h5 class="font-bold text-dark border-bottom pb-2 mb-3">Tracking Details</h5>
+                <div class="text-xs text-muted mb-4">
+                    <strong>Complaint ID:</strong> {{ complaint.complaint_id }}
+                </div>
+
+                <!-- Timeline Visualizer -->
+                <div class="timeline">
+                    <!-- Step 1: Submitted -->
+                    <div class="timeline-item active step-pending">
+                        <div class="timeline-icon">
+                            <i class="bi bi-file-earmark-text-fill"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Submitted</div>
+                            <div class="timeline-desc">The complaint was registered and assigned ID.</div>
+                            <div class="text-xs text-muted mt-1">{{ complaint.submitted_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: In Progress -->
+                    <div class="timeline-item {% if current_step >= 2 %}active step-progress{% endif %}">
+                        <div class="timeline-icon">
+                            <i class="bi bi-cone-striped"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">In Progress</div>
+                            <div class="timeline-desc">The issue has been assigned to investigation or repair.</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Resolved or Rejected -->
+                    {% if complaint.status|lower == 'rejected' %}
+                    <div class="timeline-item active step-rejected">
+                        <div class="timeline-icon">
+                            <i class="bi bi-x-circle-fill"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title text-danger">Rejected</div>
+                            <div class="timeline-desc">This complaint or suggestion was declined by administration.</div>
+                            <div class="text-xs text-muted mt-1">{{ complaint.updated_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="timeline-item {% if current_step >= 3 %}active step-resolved{% endif %}">
+                        <div class="timeline-icon">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-title">Resolved</div>
+                            <div class="timeline-desc">The issue was addressed and successfully closed.</div>
+                            {% if complaint.status|lower == 'resolved' %}
+                            <div class="text-xs text-muted mt-1">{{ complaint.updated_at|date:"d M Y, h:i A" }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

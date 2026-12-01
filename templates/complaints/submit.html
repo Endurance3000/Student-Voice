@@ -1,0 +1,267 @@
+{% extends 'complaints/base.html' %}
+
+{% block title %}Submit New Complaint / Suggestion - Student's Voice{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- Back to Dashboard -->
+    <div class="mb-3">
+        <a href="{% url 'dashboard' %}" class="text-decoration-none text-muted d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <!-- Form Card -->
+            <div class="card card-custom border-0 shadow-sm p-4">
+                <div class="border-bottom pb-3 mb-4">
+                    <h2 class="h4 font-bold text-dark mb-1">Submit New Complaint or Suggestion</h2>
+                    <p class="text-muted mb-0">Fill in the fields below. Your identity will be securely stored but will
+                        remain completely hidden from HODs and faculty.</p>
+                </div>
+
+                <form method="POST" enctype="multipart/form-data" id="complaintForm" class="needs-validation"
+                    novalidate>
+                    {% csrf_token %}
+
+                    <!-- Display Form-wide Non-field Errors -->
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger border-0 rounded-3 mb-4">
+                        {% for error in form.non_field_errors %}
+                        <div class="text-sm font-semibold">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="row g-3">
+                        <!-- Category field -->
+                        <div class="col-md-6">
+                            <label for="{{ form.category.id_for_label }}"
+                                class="form-label font-medium text-dark">Category <span
+                                    class="text-danger">*</span></label>
+                            {{ form.category }}
+                            <div class="form-text">Choose the classification that best fits your issue.</div>
+                            {% if form.category.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.category.errors.as_text }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Automatically Routed Department Indicator -->
+                        <div class="col-md-6" id="routedDepartmentContainer" style="display: none;">
+                            <label class="form-label font-medium text-dark">Assigned Department</label>
+                            <div class="p-2 border rounded-3 bg-light d-flex align-items-center" style="height: 38px;">
+                                <span class="badge bg-primary me-2"><i class="bi bi-diagram-3-fill"></i> Auto-Routed</span>
+                                <span id="routedDepartmentName" class="fw-semibold text-slate-800 text-sm"></span>
+                            </div>
+                            <div class="form-text">Your complaint will be automatically routed to this department.</div>
+                        </div>
+
+                        <!-- Building Location field -->
+                        <div class="col-12 mt-3">
+                            <label for="{{ form.location.id_for_label }}"
+                                class="form-label font-medium text-dark">Building / Block <span
+                                    class="text-danger">*</span></label>
+                            {{ form.location }}
+                            <div class="form-text">Choose the building block where the issue occurred.</div>
+                            {% if form.location.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.location.errors.as_text }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Title Field -->
+                        <div class="col-12 mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="{{ form.title.id_for_label }}"
+                                    class="form-label font-medium text-dark mb-0">Title <span
+                                        class="text-danger">*</span></label>
+                                <span class="text-xs text-muted" id="titleCounter">0 / 100 characters</span>
+                            </div>
+                            {{ form.title }}
+                            <div class="form-text">Provide a brief, clear summary of your concern.</div>
+                            {% if form.title.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.title.errors.as_text }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Description Field -->
+                        <div class="col-12 mt-4">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="{{ form.description.id_for_label }}"
+                                    class="form-label font-medium text-dark mb-0">Description <span
+                                        class="text-danger">*</span></label>
+                                <span class="text-xs text-muted" id="descCounter">0 / 1000 characters</span>
+                            </div>
+                            {{ form.description }}
+                            <div class="form-text">Describe the problem in detail. Give exact context (e.g. room number,
+                                timing).</div>
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.description.errors.as_text }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Image Field -->
+                        <div class="col-12 mt-4">
+                            <label for="{{ form.image.id_for_label }}" class="form-label font-medium text-dark">Optional
+                                Attachment (Max 1 Image)</label>
+                            {{ form.image }}
+                            <div class="form-text">Upload a supporting image. Allowed formats: <strong>.jpg, .jpeg,
+                                    .png</strong>. Max size: <strong>5 MB</strong>.</div>
+
+                            <!-- Custom JavaScript Image Error Alert Placeholder -->
+                            <div id="imageErrorAlert"
+                                class="alert alert-danger border-0 rounded-3 mt-2 p-2 d-none d-flex align-items-center text-sm">
+                                <i class="bi bi-exclamation-triangle-fill me-2 fs-6"></i>
+                                <span id="imageErrorMessage"></span>
+                            </div>
+
+                            {% if form.image.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.image.errors.as_text }}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Submit Actions -->
+                    <div class="border-top pt-4 mt-4 d-flex justify-content-end gap-2">
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary px-4 py-2 rounded-2">Cancel</a>
+                        <button type="submit"
+                            class="btn btn-primary px-5 py-2 rounded-2 shadow-sm d-flex align-items-center gap-2">
+                            <i class="bi bi-send-fill"></i>
+                            <span>Submit Complaint</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<!-- Category to Department Mapping JSON -->
+<script id="category-dept-map" type="application/json">
+    {
+        {% for cat in categories %}
+        "{{ cat.id }}": "{{ cat.routed_dept_name|escapejs }}"{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    }
+</script>
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const titleInput = document.getElementById('id_title');
+        const titleCounter = document.getElementById('titleCounter');
+
+        const descInput = document.getElementById('id_description');
+        const descCounter = document.getElementById('descCounter');
+
+        const imageInput = document.getElementById('id_image');
+        const errorAlert = document.getElementById('imageErrorAlert');
+        const errorMessage = document.getElementById('imageErrorMessage');
+
+        // Character count live feedback for Title
+        if (titleInput) {
+            titleInput.addEventListener('input', function () {
+                const currentLen = this.value.length;
+                titleCounter.textContent = `${currentLen} / 100 characters`;
+                if (currentLen >= 90) {
+                    titleCounter.classList.add('text-danger');
+                } else {
+                    titleCounter.classList.remove('text-danger');
+                }
+            });
+        }
+
+        // Character count live feedback for Description
+        if (descInput) {
+            descInput.addEventListener('input', function () {
+                const currentLen = this.value.length;
+                descCounter.textContent = `${currentLen} / 1000 characters`;
+                if (currentLen >= 950) {
+                    descCounter.classList.add('text-danger');
+                } else {
+                    descCounter.classList.remove('text-danger');
+                }
+            });
+        }
+
+        // Image file validation (Client Side)
+        if (imageInput) {
+            imageInput.addEventListener('change', function () {
+                errorAlert.classList.add('d-none');
+
+                const file = this.files[0];
+                if (file) {
+                    // 1. File Extension / Format Check
+                    const validExtensions = ['.jpg', '.jpeg', '.png'];
+                    const fileName = file.name.toLowerCase();
+                    const isValidExt = validExtensions.some(ext => fileName.endsWith(ext));
+
+                    // MIME type check as fallback/validation
+                    const validMimeTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                    const isValidMime = validMimeTypes.includes(file.type);
+
+                    if (!isValidExt && !isValidMime) {
+                        showError("Invalid format. Please upload a .jpg, .jpeg, or .png image.");
+                        this.value = ''; // Reset input
+                        return;
+                    }
+
+                    // 2. File Size Check (Max 5 MB = 5 * 1024 * 1024 bytes)
+                    const maxSize = 5 * 1024 * 1024;
+                    if (file.size > maxSize) {
+                        showError("Image size exceeds the 5 MB limit. Please select a smaller file.");
+                        this.value = ''; // Reset input
+                        return;
+                    }
+                }
+            });
+        }
+
+        // Dynamic routing live UI display
+        const categorySelect = document.getElementById('id_category');
+        const routedContainer = document.getElementById('routedDepartmentContainer');
+        const routedNameSpan = document.getElementById('routedDepartmentName');
+
+        if (categorySelect && routedContainer && routedNameSpan) {
+            let mapData = {};
+            try {
+                const mapText = document.getElementById('category-dept-map').textContent;
+                mapData = JSON.parse(mapText);
+            } catch (e) {
+                console.error("Failed to parse category-dept-map JSON data", e);
+            }
+
+            function updateRouting() {
+                const selectedVal = categorySelect.value;
+                if (selectedVal && mapData[selectedVal]) {
+                    routedNameSpan.textContent = mapData[selectedVal];
+                    routedContainer.style.display = 'block';
+                } else {
+                    routedContainer.style.display = 'none';
+                    routedNameSpan.textContent = '';
+                }
+            }
+
+            categorySelect.addEventListener('change', updateRouting);
+            // Trigger routing display on initial load in case of field restore/validation error
+            updateRouting();
+        }
+
+        function showError(msg) {
+            errorMessage.textContent = msg;
+            errorAlert.classList.remove('d-none');
+        }
+    });
+</script>
+{% endblock %}

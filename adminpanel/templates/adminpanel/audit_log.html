@@ -1,0 +1,19 @@
+{% extends 'adminpanel/base.html' %}
+{% block content %}
+<h1 class="page-title">Identity Reveal Audit Log</h1>
+<p class="subtitle">Every identity reveal action, most recent first.</p>
+
+<div class="card">
+    {% for entry in entries %}
+    <div class="log-entry">
+        <div class="log-meta">
+            <span>{{ entry.complaint.complaint_id }} · revealed by {{ entry.revealed_by.name }}</span>
+            <span>{{ entry.revealed_at|date:"Y-m-d H:i" }}</span>
+        </div>
+        <div class="log-reason">{{ entry.reason }}</div>
+    </div>
+    {% empty %}
+    <p style="color:var(--muted); font-size:14px;">No identities have been revealed yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

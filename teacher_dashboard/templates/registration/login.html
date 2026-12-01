@@ -1,0 +1,43 @@
+{% extends "teacher_dashboard/base.html" %}
+{% block title %}Log In{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-sm-8 col-md-5 col-lg-4">
+    <div class="sv-card mt-4">
+      <div class="sv-card-header text-center">
+        <i class="bi bi-shield-lock me-2"></i>Staff Login
+      </div>
+      <div class="sv-card-body">
+        {% if form.errors %}
+          <div class="alert alert-danger py-2 small">
+            Incorrect email, password, or department. Please try again.
+          </div>
+        {% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small text-muted" for="id_username">Email address</label>
+            <input type="email" name="username" class="form-control" id="id_username"
+                   value="{{ form.username.value|default:'' }}" required autofocus>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted" for="id_department">Department</label>
+            {{ form.department }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label small text-muted" for="id_password">Password</label>
+            <input type="password" name="password" class="form-control" id="id_password" required>
+          </div>
+          <input type="hidden" name="next" value="{{ next }}">
+          <button type="submit" class="btn btn-sv-primary w-100">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Log In
+          </button>
+        </form>
+      </div>
+    </div>
+    <p class="text-center text-muted small mt-3">
+      Demo-only staff login page — swap for your project's real one.
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Voice{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="fw-bold mb-1">Student Dashboard</h1>
+        <p class="text-muted">Welcome to your dashboard. Track and manage your filed complaints.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Quick Stats Cards -->
+    <div class="col-md-4">
+        <div class="card glass-card p-3 border-start border-4 border-primary">
+            <h6 class="text-muted text-uppercase small fw-bold">Total Complaints</h6>
+            <h2 class="fw-bold mb-0">0</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card p-3 border-start border-4 border-warning">
+            <h6 class="text-muted text-uppercase small fw-bold">Pending Actions</h6>
+            <h2 class="fw-bold mb-0">0</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card glass-card p-3 border-start border-4 border-success">
+            <h6 class="text-muted text-uppercase small fw-bold">Resolved Complaints</h6>
+            <h2 class="fw-bold mb-0">0</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card glass-card p-4">
+            <h4 class="fw-bold mb-3">Your Recent Submissions</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Status</th>
+                            <th>Date Filed</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                No complaints submitted yet. <a href="{% url 'submit_complaint' %}" class="fw-semibold text-decoration-none">Submit your first complaint</a>.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

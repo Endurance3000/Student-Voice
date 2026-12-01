@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Student's Voice — Teacher Dashboard
+   Design tokens: institutional, calm, trustworthy. No neon, no flashy motion.
+   ========================================================================== */
+
+:root {
+  --sv-navy: #1F2B45;         /* primary — navbar, headings */
+  --sv-navy-soft: #2C3B5C;    /* hover state for navy elements */
+  --sv-slate: #3E6C8E;        /* accent — links, active states, focus rings */
+  --sv-slate-100: #EAF1F6;    /* accent tint — hover backgrounds */
+  --sv-bg: #F5F7FA;           /* page background */
+  --sv-surface: #FFFFFF;      /* card / table surface */
+  --sv-border: #E4E8EE;       /* hairline borders */
+  --sv-text: #232B3A;         /* body text */
+  --sv-text-muted: #6B7686;   /* secondary text */
+  --sv-radius: 0.75rem;       /* rounded cards, per spec */
+  --sv-radius-sm: 0.5rem;
+  --sv-shadow: 0 2px 10px rgba(31, 43, 69, 0.06);
+  --sv-shadow-hover: 0 6px 18px rgba(31, 43, 69, 0.10);
+
+  /* Status accent colours (also drive the badges + left-border rail) */
+  --sv-status-pending: #F5A524;
+  --sv-status-progress: #3E6C8E;
+  --sv-status-resolved: #2E9E6C;
+  --sv-status-rejected: #D64545;
+  --sv-status-forwarded: #232B3A;
+}
+
+body {
+  background: var(--sv-bg);
+  color: var(--sv-text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, h4, h5, .sv-heading {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  color: var(--sv-navy);
+}
+
+a { color: var(--sv-slate); }
+a:hover { color: var(--sv-navy); }
+
+/* ---------- Navbar ---------- */
+.sv-navbar {
+  background: var(--sv-navy);
+  padding: 0.75rem 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+.sv-brand {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  color: #fff !important;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 1.15rem;
+}
+.sv-brand i { color: #8FB9D6; font-size: 1.25rem; align-self: center; }
+.sv-brand-sub {
+  color: #A9B7CC;
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sv-navbar .nav-link { color: #D8DFEA; font-weight: 500; }
+.sv-navbar .nav-link:hover, .sv-navbar .nav-link.active { color: #fff; }
+.sv-notification-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+}
+.sv-avatar {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--sv-slate);
+  color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 600;
+}
+.sv-notification-badge {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  transform: translate(35%, -35%);
+  font-size: 0.68rem;
+  min-width: 1.2rem;
+}
+.sv-notification-menu {
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0;
+  overflow: hidden;
+}
+.sv-notification-list {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+.sv-notification-item {
+  white-space: normal;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-color: var(--sv-border);
+  padding: 0.95rem 1rem;
+}
+.sv-notification-item:last-child { border-bottom: 0; }
+.sv-notification-item.is-unread { background: #F7FAFD; }
+.sv-notification-title {
+  color: var(--sv-navy);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+.sv-notification-desc {
+  color: var(--sv-text-muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  margin-top: 0.2rem;
+}
+.sv-notification-meta {
+  font-size: 0.74rem;
+  color: var(--sv-text-muted);
+}
+.sv-notification-empty {
+  padding: 1.25rem 1rem;
+}
+
+/* ---------- Stat cards (Section 1) ---------- */
+.sv-stat-card {
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: var(--sv-radius);
+  box-shadow: var(--sv-shadow);
+  padding: 1.25rem 1.35rem;
+  height: 100%;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+.sv-stat-card:hover { box-shadow: var(--sv-shadow-hover); transform: translateY(-1px); }
+.sv-stat-card .sv-stat-value {
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--sv-navy);
+  line-height: 1;
+}
+.sv-stat-card .sv-stat-label {
+  color: var(--sv-text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-top: 0.35rem;
+}
+.sv-stat-icon {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.15rem;
+  margin-bottom: 0.6rem;
+}
+.sv-stat-icon.is-total     { background: var(--sv-slate-100); color: var(--sv-slate); }
+.sv-stat-icon.is-pending   { background: #FDF1DC; color: var(--sv-status-pending); }
+.sv-stat-icon.is-progress  { background: #E4EEF5; color: var(--sv-status-progress); }
+.sv-stat-icon.is-resolved  { background: #E1F4EA; color: var(--sv-status-resolved); }
+.sv-stat-icon.is-forwarded { background: #E9EAEE; color: var(--sv-status-forwarded); }
+
+/* ---------- Cards & tables (general) ---------- */
+.sv-card {
+  background: var(--sv-surface);
+  border: 1px solid var(--sv-border);
+  border-radius: var(--sv-radius);
+  box-shadow: var(--sv-shadow);
+}
+.sv-card-header {
+  border-bottom: 1px solid var(--sv-border);
+  padding: 1rem 1.25rem;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  color: var(--sv-navy);
+}
+.sv-card-body { padding: 1.25rem; }
+
+.sv-table thead th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sv-text-muted);
+  border-bottom: 1px solid var(--sv-border);
+  background: #FAFBFD;
+  white-space: nowrap;
+}
+.sv-table td { vertical-align: middle; }
+.sv-table tbody tr { border-left: 3px solid transparent; transition: background 0.12s ease; }
+.sv-table tbody tr:hover { background: var(--sv-slate-100); }
+.sv-table tbody tr.status-PENDING     { border-left-color: var(--sv-status-pending); }
+.sv-table tbody tr.status-IN_PROGRESS { border-left-color: var(--sv-status-progress); }
+.sv-table tbody tr.status-RESOLVED    { border-left-color: var(--sv-status-resolved); }
+.sv-table tbody tr.status-REJECTED    { border-left-color: var(--sv-status-rejected); }
+.sv-table tbody tr.status-FORWARDED   { border-left-color: var(--sv-status-forwarded); }
+
+.sv-complaint-id {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--sv-navy);
+}
+
+/* ---------- Buttons ---------- */
+.btn-sv-primary {
+  background: var(--sv-navy);
+  border-color: var(--sv-navy);
+  color: #fff;
+}
+.btn-sv-primary:hover { background: var(--sv-navy-soft); border-color: var(--sv-navy-soft); color: #fff; }
+.btn-outline-sv {
+  border-color: var(--sv-slate);
+  color: var(--sv-slate);
+}
+.btn-outline-sv:hover { background: var(--sv-slate); color: #fff; }
+
+/* ---------- Detail page ---------- */
+.sv-detail-header {
+  background: linear-gradient(135deg, var(--sv-navy) 0%, var(--sv-navy-soft) 100%);
+  border-radius: var(--sv-radius);
+  color: #fff;
+  padding: 1.5rem 1.75rem;
+}
+.sv-detail-header .sv-complaint-id { color: #AFCBE0; }
+.sv-detail-header h2 { color: #fff; margin-bottom: 0.25rem; }
+
+.sv-meta-item { padding: 0.6rem 0; border-bottom: 1px dashed var(--sv-border); }
+.sv-meta-item:last-child { border-bottom: none; }
+.sv-meta-label {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sv-text-muted);
+}
+.sv-meta-value { font-weight: 500; }
+
+.sv-anon-badge {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  background: var(--sv-slate-100);
+  color: var(--sv-slate);
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+/* ---------- Timeline (Section 6) — the signature element ---------- */
+.sv-timeline { position: relative; margin: 0; padding: 0; list-style: none; }
+.sv-timeline::before {
+  content: "";
+  position: absolute;
+  left: 15px; top: 6px; bottom: 6px;
+  width: 2px;
+  background: var(--sv-border);
+}
+.sv-timeline-item {
+  position: relative;
+  padding-left: 2.75rem;
+  padding-bottom: 1.5rem;
+}
+.sv-timeline-item:last-child { padding-bottom: 0; }
+.sv-timeline-dot {
+  position: absolute;
+  left: 0; top: 0;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--sv-surface);
+  border: 2px solid var(--sv-slate);
+  color: var(--sv-slate);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem;
+  z-index: 1;
+}
+.sv-timeline-item:first-child .sv-timeline-dot {
+  background: var(--sv-slate);
+  color: #fff;
+}
+.sv-timeline-title { font-weight: 600; color: var(--sv-navy); margin-bottom: 0.1rem; }
+.sv-timeline-meta { font-size: 0.78rem; color: var(--sv-text-muted); }
+
+/* ---------- Empty state (Section 8) ---------- */
+.sv-empty-state {
+  text-align: center;
+  padding: 4rem 1.5rem;
+  color: var(--sv-text-muted);
+}
+.sv-empty-state i { font-size: 3.25rem; color: var(--sv-slate); opacity: 0.5; }
+.sv-empty-state h5 { color: var(--sv-navy); margin-top: 1rem; }
+
+/* ---------- Misc ---------- */
+.sv-badge-cat {
+  background: var(--sv-slate-100);
+  color: var(--sv-slate);
+  font-weight: 500;
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+@media (max-width: 767.98px) {
+  .sv-detail-header { padding: 1.25rem; }
+  .sv-stat-value { font-size: 1.6rem; }
+}
